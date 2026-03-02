@@ -1,0 +1,9 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+chroma_db_v2/
+logs/
+response_cache.json
+*.egg-info/
+.DS_Store

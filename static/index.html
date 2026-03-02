@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Asistente DGP — SEP</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  /* ── Variables ── */
+  :root {
+    --guinda:      #611232;
+    --guinda-dark: #4a0d26;
+    --guinda-light:#7d1a40;
+    --gold:        #C8A96E;
+    --gold-light:  #e0c99a;
+    --white:       #FFFFFF;
+    --off-white:   #FAF8F5;
+    --gray-100:    #F3F0EC;
+    --gray-200:    #E8E3DC;
+    --gray-400:    #A89F96;
+    --gray-600:    #6B6259;
+    --gray-800:    #2C2420;
+    --shadow-sm:   0 1px 3px rgba(97,18,50,0.08);
+    --shadow-md:   0 4px 16px rgba(97,18,50,0.12);
+    --shadow-lg:   0 12px 40px rgba(97,18,50,0.16);
+    --radius:      12px;
+    --radius-sm:   8px;
+    --radius-lg:   20px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--off-white);
+    color: var(--gray-800);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ── Header ── */
+  header {
+    background: var(--guinda);
+    color: var(--white);
+    padding: 0 28px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    box-shadow: 0 2px 12px rgba(97,18,50,0.3);
+    position: relative;
+    z-index: 10;
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .logo-seal {
+    width: 40px;
+    height: 40px;
+    background: var(--gold);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--guinda-dark);
+    letter-spacing: 0.5px;
+    flex-shrink: 0;
+  }
+
+  .header-titles h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    line-height: 1.2;
+  }
+
+  .header-titles p {
+    font-size: 11px;
+    font-weight: 300;
+    color: rgba(255,255,255,0.75);
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    margin-top: 1px;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    background: #4ade80;
+    border-radius: 50%;
+    animation: pulse-dot 2s infinite;
+  }
+
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(0.85); }
+  }
+
+  .status-label {
+    font-size: 11px;
+    color: rgba(255,255,255,0.7);
+    letter-spacing: 0.5px;
+  }
+
+  .btn-clear {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: var(--white);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+
+  .btn-clear:hover {
+    background: rgba(255,255,255,0.22);
+    border-color: rgba(255,255,255,0.35);
+  }
+
+  /* ── Gold accent line ── */
+  .gold-line {
+    height: 3px;
+    background: linear-gradient(90deg, var(--gold) 0%, var(--gold-light) 50%, var(--gold) 100%);
+    flex-shrink: 0;
+  }
+
+  /* ── Chat area ── */
+  .chat-container {
+    flex: 1;
+    overflow-y: auto;
+    padding: 28px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    scroll-behavior: smooth;
+  }
+
+  .chat-container::-webkit-scrollbar { width: 5px; }
+  .chat-container::-webkit-scrollbar-track { background: transparent; }
+  .chat-container::-webkit-scrollbar-thumb {
+    background: var(--gray-200);
+    border-radius: 3px;
+  }
+
+  /* ── Welcome message ── */
+  .welcome {
+    text-align: center;
+    padding: 40px 20px 20px;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .welcome-icon {
+    width: 64px;
+    height: 64px;
+    background: linear-gradient(135deg, var(--guinda), var(--guinda-light));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+    box-shadow: 0 4px 20px rgba(97,18,50,0.25);
+  }
+
+  .welcome-icon svg {
+    width: 30px;
+    height: 30px;
+    fill: var(--gold);
+  }
+
+  .welcome h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: var(--guinda);
+    margin-bottom: 8px;
+  }
+
+  .welcome p {
+    font-size: 14px;
+    color: var(--gray-600);
+    line-height: 1.6;
+    max-width: 420px;
+    margin: 0 auto 24px;
+  }
+
+  .quick-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    max-width: 500px;
+    margin: 0 auto;
+  }
+
+  .chip {
+    background: var(--white);
+    border: 1.5px solid var(--gray-200);
+    color: var(--gray-600);
+    padding: 7px 14px;
+    border-radius: 20px;
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .chip:hover {
+    border-color: var(--guinda);
+    color: var(--guinda);
+    background: rgba(97,18,50,0.04);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* ── Messages ── */
+  .message {
+    display: flex;
+    gap: 12px;
+    animation: fadeUp 0.35s ease both;
+    max-width: 780px;
+    width: 100%;
+  }
+
+  .message.user {
+    flex-direction: row-reverse;
+    align-self: flex-end;
+  }
+
+  .message.bot {
+    align-self: flex-start;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 500;
+    margin-top: 2px;
+  }
+
+  .avatar.bot-avatar {
+    background: linear-gradient(135deg, var(--guinda), var(--guinda-light));
+    color: var(--gold);
+    font-family: 'Playfair Display', serif;
+    font-size: 14px;
+  }
+
+  .avatar.user-avatar {
+    background: var(--gray-200);
+    color: var(--gray-600);
+  }
+
+  .bubble-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-width: calc(100% - 50px);
+  }
+
+  .message.user .bubble-wrap { align-items: flex-end; }
+
+  .bubble {
+    padding: 12px 16px;
+    border-radius: var(--radius);
+    font-size: 14px;
+    line-height: 1.65;
+    word-break: break-word;
+  }
+
+  .message.user .bubble {
+    background: var(--guinda);
+    color: var(--white);
+    border-bottom-right-radius: 4px;
+  }
+
+  .message.bot .bubble {
+    background: var(--white);
+    color: var(--gray-800);
+    border-bottom-left-radius: 4px;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--gray-200);
+  }
+
+  /* ── Route badge ── */
+  .route-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 12px;
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+  }
+
+  .route-badge.rag {
+    background: rgba(97,18,50,0.08);
+    color: var(--guinda);
+  }
+
+  .route-badge.mcp {
+    background: rgba(200,169,110,0.15);
+    color: #8B6914;
+  }
+
+  .route-badge.human_handoff {
+    background: rgba(234,88,12,0.1);
+    color: #c2410c;
+  }
+
+  .route-badge.reject {
+    background: var(--gray-100);
+    color: var(--gray-400);
+  }
+
+  .route-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .meta-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-left: 2px;
+  }
+
+  .meta-time {
+    font-size: 10.5px;
+    color: var(--gray-400);
+  }
+
+  /* ── Typing indicator ── */
+  .typing-bubble {
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    box-shadow: var(--shadow-sm);
+    padding: 14px 18px;
+    border-radius: var(--radius);
+    border-bottom-left-radius: 4px;
+    display: flex;
+    gap: 5px;
+    align-items: center;
+  }
+
+  .typing-dot {
+    width: 7px;
+    height: 7px;
+    background: var(--guinda);
+    border-radius: 50%;
+    opacity: 0.4;
+    animation: bounce 1.2s infinite;
+  }
+
+  .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes bounce {
+    0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+    40% { transform: translateY(-6px); opacity: 1; }
+  }
+
+  /* ── Input area ── */
+  .input-area {
+    padding: 16px 24px 20px;
+    background: var(--white);
+    border-top: 1px solid var(--gray-200);
+    flex-shrink: 0;
+  }
+
+  .input-wrap {
+    max-width: 780px;
+    margin: 0 auto;
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    background: var(--off-white);
+    border: 1.5px solid var(--gray-200);
+    border-radius: var(--radius-lg);
+    padding: 10px 10px 10px 18px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .input-wrap:focus-within {
+    border-color: var(--guinda);
+    box-shadow: 0 0 0 3px rgba(97,18,50,0.08);
+  }
+
+  #userInput {
+    flex: 1;
+    border: none;
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--gray-800);
+    resize: none;
+    outline: none;
+    min-height: 22px;
+    max-height: 120px;
+    line-height: 1.5;
+  }
+
+  #userInput::placeholder { color: var(--gray-400); }
+
+  .send-btn {
+    width: 38px;
+    height: 38px;
+    background: var(--guinda);
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+
+  .send-btn:hover { background: var(--guinda-dark); transform: scale(1.05); }
+  .send-btn:active { transform: scale(0.96); }
+  .send-btn:disabled { background: var(--gray-200); cursor: not-allowed; transform: none; }
+
+  .send-btn svg {
+    width: 16px;
+    height: 16px;
+    fill: var(--white);
+    margin-left: 2px;
+  }
+
+  .input-hint {
+    text-align: center;
+    font-size: 11px;
+    color: var(--gray-400);
+    margin-top: 8px;
+    letter-spacing: 0.2px;
+  }
+
+  /* ── Error message ── */
+  .error-bubble {
+    background: #fff1f1;
+    border: 1px solid #fca5a5;
+    color: #b91c1c;
+    padding: 10px 14px;
+    border-radius: var(--radius);
+    font-size: 13px;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 600px) {
+    header { padding: 0 16px; }
+    .chat-container { padding: 20px 14px; }
+    .input-area { padding: 12px 14px 16px; }
+    .header-titles h1 { font-size: 14px; }
+    .btn-clear { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-left">
+    <div class="logo-seal">DGP</div>
+    <div class="header-titles">
+      <h1>Preguntas Frecuentes</h1>
+      <p>Dirección General de Profesiones · SEP</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="status-dot"></div>
+    <span class="status-label">En línea</span>
+    <button class="btn-clear" onclick="clearChat()">Limpiar</button>
+  </div>
+</header>
+
+<!-- GOLD LINE -->
+<div class="gold-line"></div>
+
+<!-- CHAT -->
+<div class="chat-container" id="chatContainer">
+  <!-- Welcome -->
+  <div class="welcome" id="welcomeScreen">
+    <div class="welcome-icon">
+      <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z"/></svg>
+    </div>
+    <h2>¿En qué podemos ayudarte?</h2>
+    <p>Podemos orientarte sobre trámites de cédulas profesionales, constancias, colegios de profesionistas e instituciones educativas.</p>
+    <div class="quick-chips">
+      <div class="chip" onclick="sendChip('¿Cuánto cuesta la cédula profesional?')">💳 Costo de cédula</div>
+      <div class="chip" onclick="sendChip('¿Cómo tramito una constancia de no sanción?')">📄 Constancia de no sanción</div>
+      <div class="chip" onclick="sendChip('¿Cuáles son los trámites disponibles para profesionistas?')">📋 Trámites disponibles</div>
+      <div class="chip" onclick="sendChip('¿Cómo registro un colegio de profesionistas?')">🏛️ Registro de colegio</div>
+      <div class="chip" onclick="sendChip('¿Cuánto cuesta registrar una institución educativa?')">🎓 Instituciones educativas</div>
+    </div>
+  </div>
+</div>
+
+<!-- INPUT -->
+<div class="input-area">
+  <div class="input-wrap">
+    <textarea
+      id="userInput"
+      rows="1"
+      placeholder="Escribe tu pregunta sobre trámites DGP..."
+      onkeydown="handleKey(event)"
+      oninput="autoResize(this)"
+    ></textarea>
+    <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+      <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+    </button>
+  </div>
+  <p class="input-hint">Presiona Enter para enviar · Shift+Enter para nueva línea</p>
+</div>
+
+<script>
+  const API_URL = '/api/consultar';
+  const SESSION_ID = 'session_' + Math.random().toString(36).substr(2, 9);
+  let isLoading = false;
+  let messageCount = 0;
+
+  // ── Helpers ──
+  function getTime() {
+    return new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function routeLabel(route) {
+    const map = {
+      rag:          { text: 'Base de conocimiento', cls: 'rag' },
+      mcp:          { text: 'Datos en tiempo real', cls: 'mcp' },
+      human_handoff:{ text: 'Escalado a humano',   cls: 'human_handoff' },
+      reject:       { text: 'Fuera de dominio',    cls: 'reject' },
+    };
+    return map[route] || { text: route, cls: 'rag' };
+  }
+
+  function autoResize(el) {
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+  }
+
+  function scrollToBottom() {
+    const c = document.getElementById('chatContainer');
+    c.scrollTop = c.scrollHeight;
+  }
+
+  // ── Render user message ──
+  function appendUser(text) {
+    const welcome = document.getElementById('welcomeScreen');
+    if (welcome) welcome.remove();
+
+    const div = document.createElement('div');
+    div.className = 'message user';
+    div.innerHTML = `
+      <div class="avatar user-avatar">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="#6B6259">
+          <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
+        </svg>
+      </div>
+      <div class="bubble-wrap">
+        <div class="bubble">${escapeHtml(text)}</div>
+        <div class="meta-row"><span class="meta-time">${getTime()}</span></div>
+      </div>
+    `;
+    document.getElementById('chatContainer').appendChild(div);
+    scrollToBottom();
+  }
+
+  // ── Typing indicator ──
+  function showTyping() {
+    const div = document.createElement('div');
+    div.className = 'message bot';
+    div.id = 'typingIndicator';
+    div.innerHTML = `
+      <div class="avatar bot-avatar">A</div>
+      <div class="bubble-wrap">
+        <div class="typing-bubble">
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
+        </div>
+      </div>
+    `;
+    document.getElementById('chatContainer').appendChild(div);
+    scrollToBottom();
+  }
+
+  function removeTyping() {
+    const el = document.getElementById('typingIndicator');
+    if (el) el.remove();
+  }
+
+  // ── Render bot message ──
+  function appendBot(text, route) {
+    const badge = routeLabel(route);
+    const div = document.createElement('div');
+    div.className = 'message bot';
+    div.innerHTML = `
+      <div class="avatar bot-avatar">A</div>
+      <div class="bubble-wrap">
+        <div class="bubble">${formatResponse(text)}</div>
+        <div class="meta-row">
+          <span class="route-badge ${badge.cls}">
+            <span class="route-dot"></span>${badge.text}
+          </span>
+          <span class="meta-time">${getTime()}</span>
+        </div>
+      </div>
+    `;
+    document.getElementById('chatContainer').appendChild(div);
+    scrollToBottom();
+  }
+
+  function appendError(msg) {
+    const div = document.createElement('div');
+    div.className = 'message bot';
+    div.innerHTML = `
+      <div class="avatar bot-avatar">A</div>
+      <div class="bubble-wrap">
+        <div class="error-bubble">⚠️ ${escapeHtml(msg)}</div>
+        <div class="meta-row"><span class="meta-time">${getTime()}</span></div>
+      </div>
+    `;
+    document.getElementById('chatContainer').appendChild(div);
+    scrollToBottom();
+  }
+
+  // ── Format response (bold, line breaks) ──
+  function formatResponse(text) {
+    return escapeHtml(text)
+      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\n/g, '<br>');
+  }
+
+  function escapeHtml(text) {
+    const d = document.createElement('div');
+    d.textContent = text;
+    return d.innerHTML;
+  }
+
+  // ── Send message ──
+  async function sendMessage() {
+    const input = document.getElementById('userInput');
+    const text = input.value.trim();
+    if (!text || isLoading) return;
+
+    isLoading = true;
+    input.value = '';
+    input.style.height = 'auto';
+    document.getElementById('sendBtn').disabled = true;
+    messageCount++;
+
+    appendUser(text);
+    showTyping();
+
+    try {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          pregunta: text,
+          session_id: SESSION_ID,
+          use_cache: true
+        })
+      });
+
+      removeTyping();
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        appendError(err.detail || `Error ${res.status} — intenta de nuevo.`);
+        return;
+      }
+
+      const data = await res.json();
+      appendBot(data.respuesta, data.route_used);
+
+    } catch (e) {
+      removeTyping();
+      appendError('No se pudo conectar al servidor. Verifica que el agente esté corriendo.');
+    } finally {
+      isLoading = false;
+      document.getElementById('sendBtn').disabled = false;
+      input.focus();
+    }
+  }
+
+  // ── Quick chips ──
+  function sendChip(text) {
+    document.getElementById('userInput').value = text;
+    sendMessage();
+  }
+
+  // ── Clear chat ──
+  function clearChat() {
+    const container = document.getElementById('chatContainer');
+    container.innerHTML = `
+      <div class="welcome" id="welcomeScreen">
+        <div class="welcome-icon">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z"/></svg>
+        </div>
+        <h2>¿En qué puedo ayudarte?</h2>
+        <p>Soy el asistente oficial de la DGP-SEP. Puedo orientarte sobre cédulas profesionales, constancias, colegios e instituciones educativas.</p>
+        <div class="quick-chips">
+          <div class="chip" onclick="sendChip('¿Cuánto cuesta la cédula profesional?')">💳 Costo de cédula</div>
+          <div class="chip" onclick="sendChip('¿Cómo tramito una constancia de no sanción?')">📄 Constancia de no sanción</div>
+          <div class="chip" onclick="sendChip('¿Cuáles son los trámites disponibles para profesionistas?')">📋 Trámites disponibles</div>
+          <div class="chip" onclick="sendChip('¿Cómo registro un colegio de profesionistas?')">🏛️ Registro de colegio</div>
+          <div class="chip" onclick="sendChip('¿Cuánto cuesta registrar una institución educativa?')">🎓 Instituciones educativas</div>
+        </div>
+      </div>
+    `;
+    messageCount = 0;
+    fetch('/api/cache', { method: 'DELETE' }).catch(() => {});
+  }
+
+  // ── Keyboard ──
+  function handleKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  }
+
+  // ── Auto-focus ──
+  document.getElementById('userInput').focus();
+</script>
+</body>
+</html>
